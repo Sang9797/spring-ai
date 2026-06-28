@@ -1,0 +1,44 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: authz
+  threads:
+    virtual:
+      enabled: true
+
+  # Database
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}?currentSchema=${SCHEMA_NAME}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE}
+      minimum-idle: ${DB_POOL_MIN_IDLE}
+      idle-timeout: 300000
+      max-lifetime: 600000
+      connection-timeout: 30000
+      pool-name: doghouse-app-pool
+
+  security:
+    oauth2:
+      authorizationserver:
+        client:
+          spring:
+            registration:
+              client-id: spring
+              client-secret: "{noop}spring"
+              client-authentication-methods:
+                - client_secret_basic
+              authorization-grant-types:
+                - authorization_code
+                - client_credentials
+                - refresh_token
+                - urn:ietf:params:oauth:grant-type:device_code
+              redirect-uris:
+                - http://127.0.0.1:8080/login/oauth2/code/spring
+              scopes:
+                - openid
+                - profile
+                - message
